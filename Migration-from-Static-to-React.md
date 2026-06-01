@@ -49,7 +49,8 @@ sans: \['Inter', 'sans-serif'\],
 },  
 },  
 plugins: \[\],  
-}```
+}
+```
 
 ### 2\. Configure Global CSS
 
