@@ -8,27 +8,23 @@ Establish the React development environment using Vite for fast local server per
 
 - Initialize the React framework inside the repository:
 ```
- npm create vite@latest . -- --template react
-
+npm create vite@latest . -- --template react
 ```
 - Install the core React dependencies:
 
 ```
- npm install
-
+npm install
 ```
 
 - Install Tailwind CSS version 3 and its peer dependencies:
 
 ```
-  npm install -D tailwindcss@3 postcss autoprefixer
-
+npm install -D tailwindcss@3 postcss autoprefixer
 ```
 - Generate the required configuration files:
 
 ```
-  npx tailwindcss init -p
-
+npx tailwindcss init -p
 ```
 
 ## Phase 2: Global Configuration
