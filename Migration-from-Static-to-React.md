@@ -56,6 +56,7 @@ plugins: \[\],
 
 Replace the contents of src/index.css to load Tailwind directives and custom scrollbar styling:
 
+```
 @tailwind base;  
 @tailwind components;  
 @tailwind utilities;  
@@ -63,24 +64,29 @@ Replace the contents of src/index.css to load Tailwind directives and custom scr
 ::-webkit-scrollbar-track { background: #f1f1f1; }  
 ::-webkit-scrollbar-thumb { background: #1e5aa8; border-radius: 4px; }  
 ::-webkit-scrollbar-thumb:hover { background: #15427d; }
+```
 
 ### 3\. Load Brand Typography
 
 Insert the Google Fonts links into the &lt;head&gt; section of the public index.html file:
 
+```
 &lt;link rel="preconnect" href="<https://fonts.googleapis.com>"&gt;  
 &lt;link rel="preconnect" href="<https://fonts.gstatic.com>" crossorigin&gt;  
 &lt;link href="<https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap>" rel="stylesheet"&gt;
+```
 
 ### 4\. Manage Static Assets
 
 Move all required images into the /public directory:
 
+```
 - arinfotek_logo.png
 - GAI (1).png
 - serverless.png
 - gitops.png
 - Cybersecurity.png
+```
 
 ## Phase 3: Component Architecture
 
@@ -90,6 +96,7 @@ Create a src/components directory. Build the following 10 React components using
 
 Manage the mobile menu overlay using React state.
 
+```
 import { useState } from 'react';  
 <br/>export default function Header() {  
 const \[isMenuOpen, setIsMenuOpen\] = useState(false);  
@@ -146,11 +153,13 @@ View Courses
 &lt;/header&gt;  
 );  
 }
+```
 
 ### 2\. Hero.jsx
 
 Convert HTML layout tags and CSS class assignments to JSX properties.
 
+```
 export default function Hero() {  
 return (  
 &lt;section id="home" className="relative overflow-hidden min-h-\[90vh\] flex items-center bg-\[#0f172a\]"&gt;  
@@ -249,11 +258,13 @@ Request Syllabus
 &lt;/section&gt;  
 );  
 }
+```
 
 ### 3\. Courses.jsx
 
 Generate course cards dynamically using a Javascript array and the .map() function.
 
+```
 export default function Courses() {  
 const courseList = \[  
 {  
@@ -326,11 +337,13 @@ level: "Beginner"
 &lt;/section&gt;  
 );  
 }
+```
 
 ### 4\. WhyUs.jsx
 
 Map feature descriptions to the CSS grid layout.
 
+```
 export default function WhyUs() {  
 const reasons = \[  
 { title: "Live & Interactive", desc: "No boring recordings. Ask doubts live and collaborate in real time with mentors." },  
@@ -359,11 +372,13 @@ const reasons = \[
 &lt;/section&gt;  
 );  
 }
+```
 
 ### 5\. InnovationLabs.jsx
 
 Construct complex component elements by mapping image paths, array tags, and SVG vectors.
 
+```
 export default function InnovationLabs() {  
 const labs = \[  
 {  
@@ -446,11 +461,13 @@ Download Project Syllabus
 &lt;/section&gt;  
 );  
 }
+```
 
 ### 6\. Internship.jsx
 
 Store text-heavy lists in separate data arrays to streamline the component file.
 
+```
 export default function Internship() {  
 const domains = \[  
 { title: "AI / ML", desc: "Explore AI concepts and build intelligent solutions." },  
@@ -541,11 +558,13 @@ Dedicated Mentor Support
 &lt;/section&gt;  
 );  
 }
+```
 
 ### 7\. Pricing.jsx
 
 Use conditional logic linked to an isRecommended flag to handle unique CSS styling for specific UI cards.
 
+```
 export default function Pricing() {  
 const plans = \[  
 {  
@@ -617,11 +636,13 @@ plan.isRecommended? "bg-accent text-white hover:shadow-lg"
 &lt;/section&gt;  
 );  
 }
+```
 
 ### 8\. Testimonials.jsx
 
 Map learner reviews into discrete UI blocks.
 
+```
 export default function Testimonials() {  
 const reviews = \[  
 {  
@@ -657,11 +678,13 @@ role: "DevOps Engineer @ FinTechCo"
 &lt;/section&gt;  
 );  
 }
+```
 
 ### 9\. Contact.jsx
 
 Update all input fields with strict self-closing brackets required by JSX syntax.
 
+```
 export default function Contact() {  
 return (  
 <>  
@@ -738,11 +761,13 @@ return (
 &lt;/&gt;  
 );  
 }
+```
 
 ### 10\. Footer.jsx
 
 Configure static linking logic and update the copyright year.
 
+```
 export default function Footer() {  
 return (  
 &lt;footer className="bg-primary text-slate-200 py-12"&gt;  
@@ -821,6 +846,7 @@ return (
 );  
 }  
 <br/>export default App;
+```
 
 ## Phase 5: Version Control
 
