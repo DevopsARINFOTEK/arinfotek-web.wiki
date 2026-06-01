@@ -29,7 +29,7 @@ Port the brand identity and global assets into the React environment.
 ### 1\. Configure Tailwind CSS
 
 Replace the contents of tailwind.config.js with the brand colors and typography settings:
-
+```
 /\*\* @type {import('tailwindcss').Config} \*/  
 export default {  
 content: \[  
@@ -49,7 +49,7 @@ sans: \['Inter', 'sans-serif'\],
 },  
 },  
 plugins: \[\],  
-}
+}```
 
 ### 2\. Configure Global CSS
 
