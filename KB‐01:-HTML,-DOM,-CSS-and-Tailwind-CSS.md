@@ -1352,7 +1352,7 @@ Instead of writing separate CSS files, you directly use utility classes.
 | text-3xl | Large text |
 | mt-4 | Margin top |
 
-Here is a line-by-line breakdown of your HTML code, including an explanation of the HTML tags, attributes, and specific Tailwind CSS classes used to style the page.
+Here is a line-by-line breakdown of HTML code, including an explanation of the HTML tags, attributes, and specific Tailwind CSS classes used to style the page.
 
 ### **Document Setup and Head**
 
@@ -1413,9 +1413,8 @@ Here is a line-by-line breakdown of your HTML code, including an explanation of 
 * `</html>`: Closes the entire HTML document.
 ---
 
-# MODULE 5: EXPLANATION OF YOUR `index.html`
+# MODULE 5: EXPLANATION OF `index.html` used in static website (https://arinfotek.co.in)
 
-# Complete Line-by-Line Documentation of `index.html`
 # Detailed Explanation of Every Tag, Attribute, Class and Section
 
 ---
