@@ -589,8 +589,6 @@ Examples:
 
 React is entirely built using JavaScript.
 
-Students weak in JavaScript struggle in React.
-
 Important JavaScript topics:
 
 - Variables
