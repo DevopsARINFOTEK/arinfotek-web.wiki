@@ -80,12 +80,23 @@ alert("Welcome");
 
 ## Writing to HTML
 
-```html
+```
+
 <p id="demo"></p>
 
 <script>
 document.getElementById("demo").innerHTML = "Hello World";
 </script>
+```
+
+```
+
+<p id="demo"></p>
+<script>
+window.addEventListener('load', () => {
+    document.getElementById("demo").innerHTML = "Hello from JavaScript!";
+});
+<script>
 ```
 
 ---
