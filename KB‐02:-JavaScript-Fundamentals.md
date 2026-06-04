@@ -357,6 +357,24 @@ Output:
 5
 ```
 
+app.js code
+
+```
+
+// 1. Array of data
+const fruits = ["Apple", "Banana", "Orange", "Mango"];
+
+// 2. Create a temporary empty string variable
+let htmlList = "";
+
+// 3. Loop through the array to build the HTML string
+for (let i = 0; i < fruits.length; i++) {
+    htmlList += `<li>${fruits[i]}</li>`; // Append a list item each turn
+  
+}
+
+window.addEventListener('load', () => { document.getElementById("demo").innerHTML = `<ul>${htmlList}</ul>`;});
+```
 ## while Loop
 
 ```javascript
