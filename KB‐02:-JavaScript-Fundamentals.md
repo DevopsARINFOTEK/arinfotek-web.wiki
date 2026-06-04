@@ -293,6 +293,23 @@ else{
 }
 ```
 
+app.js code
+
+```
+let a=10;
+let b=200;  
+
+let sum=a*b;
+
+if(sum>10000){
+    window.addEventListener('load', () => { document.getElementById("demo").innerHTML = `The sum is ${sum}! is Greater`; });
+}
+else{
+    window.addEventListener('load', () => { document.getElementById("demo").innerHTML = `The sum is ${sum}! is lesser`; });
+}
+
+
+```
 ---
 
 # 9. Switch Statement
