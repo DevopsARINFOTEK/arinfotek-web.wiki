@@ -690,6 +690,53 @@ function validate(){
 
 </script>
 ```
+
+index.html
+
+```
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My First JavaScript</title>
+    <script src="app.js" ></script>
+</head>
+<body>
+<h1>Hello World</h1>
+<p id="demo"></p>
+
+<button onclick="greetUser('Alex')">Greet Alex</button>
+<button onclick="greetUser('Emily')">Greet Emily</button>
+<button onclick="greetUser('Michael')">Greet Michael</button>
+
+<input type="text" id="username">
+<button onclick="validate()"> Submit </button>
+
+</body>
+</html>
+
+```
+
+app.js
+
+```
+
+function greetUser(username) {
+    document.getElementById("demo").innerHTML = `Hello, <b>${username}</b>! Welcome back.`;
+}
+
+function validate(){
+
+    let user = document.getElementById("username").value;
+
+    if(user === ""){
+        alert("Enter Username");
+    }
+    else{
+        alert("Success");
+    }
+}
+
+```
 ---
 
 # 20. Mini Project 1: Calculator
