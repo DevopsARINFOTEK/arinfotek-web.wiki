@@ -713,6 +713,423 @@ Expected:
 }
 ```
 
+
+---
+
+# Appendix A
+# Automated Project Setup Script
+
+This PowerShell script automatically creates the complete ARINFOTEK Web development environment.
+
+The script performs the following:
+
+```text
+Creates project folder
+
+Initializes Git repository
+
+Creates React Frontend
+
+Installs Frontend Dependencies
+
+Creates Frontend Folder Structure
+
+Creates Backend Project
+
+Installs Backend Dependencies
+
+Creates Backend Folder Structure
+
+Creates Environment Files
+
+Creates Express Server
+
+Creates Health API
+
+Creates PostgreSQL Configuration
+
+Creates Documentation Folders
+
+Creates README.md
+
+Creates .gitignore
+```
+
+---
+
+# Save Script As
+
+```text
+setup-arinfotek.ps1
+```
+
+---
+
+# Run Script
+
+Open PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+.\setup-arinfotek.ps1
+```
+
+---
+
+# PowerShell Script
+
+```powershell
+# ==========================================
+# ARINFOTEK WEB SETUP SCRIPT
+# React + Node.js + PostgreSQL
+# ==========================================
+
+$ProjectName = "arinfotek-web"
+
+Write-Host ""
+Write-Host "Creating project structure..."
+Write-Host ""
+
+# ==========================================
+# Create Project Folder
+# ==========================================
+
+mkdir $ProjectName -Force
+
+Set-Location $ProjectName
+
+# ==========================================
+# Initialize Git
+# ==========================================
+
+git init
+
+# ==========================================
+# Frontend Setup
+# ==========================================
+
+Write-Host ""
+Write-Host "Creating React Frontend..."
+Write-Host ""
+
+npx create-vite@latest frontend --template react
+
+Set-Location frontend
+
+npm install
+
+npm install axios
+
+npm install react-router-dom
+
+npm install jwt-decode
+
+npm install tailwindcss @tailwindcss/vite
+
+mkdir src\assets -Force
+mkdir src\components -Force
+mkdir src\pages -Force
+mkdir src\layouts -Force
+mkdir src\services -Force
+mkdir src\hooks -Force
+mkdir src\context -Force
+mkdir src\router -Force
+
+@"
+VITE_API_URL=http://localhost:3000/api
+"@ | Out-File ".env"
+
+Set-Location ..
+
+# ==========================================
+# Backend Setup
+# ==========================================
+
+Write-Host ""
+Write-Host "Creating Backend..."
+Write-Host ""
+
+mkdir backend
+
+Set-Location backend
+
+npm init -y
+
+npm install express
+
+npm install pg
+
+npm install bcryptjs
+
+npm install jsonwebtoken
+
+npm install dotenv
+
+npm install cors
+
+npm install zod
+
+npm install multer
+
+npm install qrcode
+
+npm install pdfkit
+
+npm install nodemon --save-dev
+
+mkdir src -Force
+
+mkdir src\routes -Force
+mkdir src\controllers -Force
+mkdir src\middleware -Force
+mkdir src\services -Force
+mkdir src\config -Force
+mkdir src\utils -Force
+
+@"
+PORT=3000
+
+DATABASE_URL=postgresql://postgres:password@localhost:5432/arinfotek
+
+JWT_SECRET=arinfotek-secret-key
+
+NODE_ENV=development
+"@ | Out-File ".env"
+
+# ==========================================
+# server.js
+# ==========================================
+
+@'
+require("dotenv").config();
+
+const app = require("./src/app");
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+
+    console.log(
+        `Server running on port ${PORT}`
+    );
+
+});
+'@ | Out-File "server.js"
+
+# ==========================================
+# app.js
+# ==========================================
+
+@'
+const express = require("express");
+const cors = require("cors");
+
+const healthRoutes =
+require("./routes/health.routes");
+
+const app = express();
+
+app.use(
+    cors({
+        origin: "http://localhost:5173"
+    })
+);
+
+app.use(express.json());
+
+app.use(
+    "/api/health",
+    healthRoutes
+);
+
+module.exports = app;
+'@ | Out-File "src\app.js"
+
+# ==========================================
+# Health Route
+# ==========================================
+
+@'
+const express = require("express");
+
+const router = express.Router();
+
+router.get("/", (req, res) => {
+
+    res.status(200).json({
+        status: "OK",
+        application: "ARINFOTEK Web"
+    });
+
+});
+
+module.exports = router;
+'@ | Out-File "src\routes\health.routes.js"
+
+# ==========================================
+# PostgreSQL Config
+# ==========================================
+
+@'
+const { Pool } = require("pg");
+
+const pool = new Pool({
+
+    connectionString:
+    process.env.DATABASE_URL
+
+});
+
+module.exports = pool;
+'@ | Out-File "src\config\db.js"
+
+Set-Location ..
+
+# ==========================================
+# Root Folders
+# ==========================================
+
+mkdir database -Force
+mkdir docs -Force
+mkdir images -Force
+
+# ==========================================
+# .gitignore
+# ==========================================
+
+@"
+node_modules/
+.env
+dist/
+.vscode/
+"@ | Out-File ".gitignore"
+
+# ==========================================
+# README
+# ==========================================
+
+@"
+# ARINFOTEK Web
+
+Frontend:
+http://localhost:5173
+
+Backend:
+http://localhost:3000
+
+Health:
+http://localhost:3000/api/health
+"@ | Out-File "README.md"
+
+Write-Host ""
+Write-Host "======================================="
+Write-Host "ARINFOTEK WEB SETUP COMPLETED"
+Write-Host "======================================="
+Write-Host ""
+```
+
+---
+
+# After Script Completion
+
+## Start Frontend
+
+Terminal 1:
+
+```bash
+cd arinfotek-web/frontend
+
+npm run dev
+```
+
+---
+
+## Start Backend
+
+Terminal 2:
+
+```bash
+cd arinfotek-web/backend
+
+npx nodemon server.js
+```
+
+---
+
+# Create PostgreSQL Database
+
+Open PostgreSQL Command Prompt:
+
+```bash
+psql -U postgres
+```
+
+Create database:
+
+```sql
+CREATE DATABASE arinfotek;
+```
+
+Verify:
+
+```sql
+\l
+```
+
+Connect:
+
+```sql
+\c arinfotek
+```
+
+Verify:
+
+```sql
+SELECT current_database();
+```
+
+Expected:
+
+```text
+arinfotek
+```
+
+---
+
+# Final Verification
+
+Frontend:
+
+```text
+http://localhost:5173
+```
+
+Backend:
+
+```text
+http://localhost:3000
+```
+
+Health API:
+
+```text
+http://localhost:3000/api/health
+```
+
+Expected Response:
+
+```json
+{
+  "status": "OK",
+  "application": "ARINFOTEK Web"
+}
+```
+
+At this stage the local development environment is fully configured and ready for Login & Profile Management development.
+
+
+
 ---
 
 # 24. Setup PostgreSQL
