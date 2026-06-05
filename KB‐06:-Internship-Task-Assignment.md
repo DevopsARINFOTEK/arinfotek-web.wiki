@@ -121,6 +121,8 @@ INTERN
 
 ---
 
+![AR INFOTEK DB ER Diagram](ER-Diagram-ARINFOTEK.png)
+
 ## users
 
 Stores authentication and profile information.
