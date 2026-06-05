@@ -763,3 +763,508 @@ The Minimum Viable Product must support:
 - Automated Certificate Generation
 - Admin Dashboard
 - Employee Dashboard
+
+---
+
+# Appendix - SQL script to create tables in the DB
+
+```
+-- ============================================================
+-- ARINFOTEK TRAINING & INTERNSHIP MANAGEMENT PORTAL
+-- PostgreSQL Database Setup Script
+-- Version: 1.0
+-- ============================================================
+
+-- ============================================================
+-- ENABLE REQUIRED EXTENSIONS
+-- ============================================================
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- ============================================================
+-- USERS
+-- ============================================================
+
+CREATE TABLE users (
+
+    user_id UUID PRIMARY KEY
+    DEFAULT gen_random_uuid(),
+
+    username VARCHAR(50)
+    UNIQUE NOT NULL,
+
+    email VARCHAR(255)
+    UNIQUE NOT NULL,
+
+    password_hash TEXT NOT NULL,
+
+    role VARCHAR(20) NOT NULL
+    CHECK (
+        role IN (
+            'ADMIN',
+            'EMPLOYEE',
+            'STUDENT',
+            'INTERN'
+        )
+    ),
+
+    first_name VARCHAR(100),
+
+    last_name VARCHAR(100),
+
+    phone VARCHAR(20),
+
+    profile_image TEXT,
+
+    is_active BOOLEAN DEFAULT TRUE,
+
+    last_login TIMESTAMP,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================================
+-- USER SESSIONS
+-- ============================================================
+
+CREATE TABLE user_sessions (
+
+    session_id UUID PRIMARY KEY
+    DEFAULT gen_random_uuid(),
+
+    user_id UUID NOT NULL,
+
+    login_time TIMESTAMP
+    DEFAULT CURRENT_TIMESTAMP,
+
+    logout_time TIMESTAMP,
+
+    ip_address VARCHAR(100),
+
+    user_agent TEXT,
+
+    is_active BOOLEAN DEFAULT TRUE,
+
+    CONSTRAINT fk_user_sessions_user
+    FOREIGN KEY (user_id)
+    REFERENCES users(user_id)
+    ON DELETE CASCADE
+);
+
+-- ============================================================
+-- STUDENT DETAILS
+-- ============================================================
+
+CREATE TABLE student_details (
+
+    student_id UUID PRIMARY KEY,
+
+    college_name VARCHAR(255),
+
+    degree VARCHAR(100),
+
+    department VARCHAR(100),
+
+    graduation_year INTEGER,
+
+    address TEXT,
+
+    CONSTRAINT fk_student_details_user
+    FOREIGN KEY (student_id)
+    REFERENCES users(user_id)
+    ON DELETE CASCADE
+);
+
+-- ============================================================
+-- COURSES
+-- ============================================================
+
+CREATE TABLE courses (
+
+    course_id UUID PRIMARY KEY
+    DEFAULT gen_random_uuid(),
+
+    course_code VARCHAR(50)
+    UNIQUE NOT NULL,
+
+    course_name VARCHAR(255)
+    NOT NULL,
+
+    description TEXT,
+
+    duration_weeks INTEGER,
+
+    fee NUMERIC(10,2),
+
+    status VARCHAR(20)
+    DEFAULT 'ACTIVE'
+    CHECK (
+        status IN (
+            'ACTIVE',
+            'INACTIVE'
+        )
+    ),
+
+    created_at TIMESTAMP
+    DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================================
+-- BATCHES
+-- ============================================================
+
+CREATE TABLE batches (
+
+    batch_id UUID PRIMARY KEY
+    DEFAULT gen_random_uuid(),
+
+    course_id UUID NOT NULL,
+
+    batch_name VARCHAR(100)
+    NOT NULL,
+
+    trainer_name VARCHAR(100),
+
+    start_date DATE,
+
+    end_date DATE,
+
+    status VARCHAR(20)
+    DEFAULT 'UPCOMING'
+    CHECK (
+        status IN (
+            'UPCOMING',
+            'ACTIVE',
+            'COMPLETED'
+        )
+    ),
+
+    CONSTRAINT fk_batches_course
+    FOREIGN KEY (course_id)
+    REFERENCES courses(course_id)
+    ON DELETE CASCADE
+);
+
+-- ============================================================
+-- ENROLLMENTS
+-- ============================================================
+
+CREATE TABLE enrollments (
+
+    enrollment_id UUID PRIMARY KEY
+    DEFAULT gen_random_uuid(),
+
+    student_id UUID NOT NULL,
+
+    batch_id UUID NOT NULL,
+
+    enrollment_status VARCHAR(30)
+    DEFAULT 'REGISTERED'
+    CHECK (
+        enrollment_status IN (
+            'ENQUIRY',
+            'REGISTERED',
+            'PAYMENT_PENDING',
+            'ENROLLED',
+            'IN_PROGRESS',
+            'COMPLETED',
+            'DROPPED'
+        )
+    ),
+
+    enrolled_date TIMESTAMP
+    DEFAULT CURRENT_TIMESTAMP,
+
+    remarks TEXT,
+
+    CONSTRAINT fk_enrollment_student
+    FOREIGN KEY (student_id)
+    REFERENCES users(user_id)
+    ON DELETE CASCADE,
+
+    CONSTRAINT fk_enrollment_batch
+    FOREIGN KEY (batch_id)
+    REFERENCES batches(batch_id)
+    ON DELETE CASCADE
+);
+
+-- ============================================================
+-- INTERNSHIPS
+-- ============================================================
+
+CREATE TABLE internships (
+
+    internship_id UUID PRIMARY KEY
+    DEFAULT gen_random_uuid(),
+
+    student_id UUID NOT NULL,
+
+    domain VARCHAR(100),
+
+    mentor_name VARCHAR(100),
+
+    start_date DATE,
+
+    end_date DATE,
+
+    status VARCHAR(30)
+    DEFAULT 'REGISTERED'
+    CHECK (
+        status IN (
+            'REGISTERED',
+            'ACTIVE',
+            'COMPLETED',
+            'CANCELLED'
+        )
+    ),
+
+    created_at TIMESTAMP
+    DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_internship_student
+    FOREIGN KEY (student_id)
+    REFERENCES users(user_id)
+    ON DELETE CASCADE
+);
+
+-- ============================================================
+-- INVOICES
+-- ============================================================
+
+CREATE TABLE invoices (
+
+    invoice_id UUID PRIMARY KEY
+    DEFAULT gen_random_uuid(),
+
+    student_id UUID NOT NULL,
+
+    amount NUMERIC(10,2)
+    NOT NULL,
+
+    invoice_date DATE
+    DEFAULT CURRENT_DATE,
+
+    due_date DATE,
+
+    status VARCHAR(20)
+    DEFAULT 'PENDING'
+    CHECK (
+        status IN (
+            'PENDING',
+            'PAID',
+            'CANCELLED'
+        )
+    ),
+
+    created_at TIMESTAMP
+    DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_invoice_student
+    FOREIGN KEY (student_id)
+    REFERENCES users(user_id)
+    ON DELETE CASCADE
+);
+
+-- ============================================================
+-- PAYMENTS
+-- ============================================================
+
+CREATE TABLE payments (
+
+    payment_id UUID PRIMARY KEY
+    DEFAULT gen_random_uuid(),
+
+    invoice_id UUID NOT NULL,
+
+    amount NUMERIC(10,2)
+    NOT NULL,
+
+    payment_mode VARCHAR(50)
+    CHECK (
+        payment_mode IN (
+            'UPI',
+            'CARD',
+            'BANK_TRANSFER',
+            'CASH'
+        )
+    ),
+
+    transaction_reference VARCHAR(255),
+
+    payment_date TIMESTAMP
+    DEFAULT CURRENT_TIMESTAMP,
+
+    status VARCHAR(20)
+    DEFAULT 'SUCCESS'
+    CHECK (
+        status IN (
+            'SUCCESS',
+            'FAILED',
+            'PENDING'
+        )
+    ),
+
+    CONSTRAINT fk_payment_invoice
+    FOREIGN KEY (invoice_id)
+    REFERENCES invoices(invoice_id)
+    ON DELETE CASCADE
+);
+
+-- ============================================================
+-- CERTIFICATES
+-- ============================================================
+
+CREATE TABLE certificates (
+
+    certificate_id UUID PRIMARY KEY
+    DEFAULT gen_random_uuid(),
+
+    certificate_number VARCHAR(100)
+    UNIQUE NOT NULL,
+
+    student_id UUID NOT NULL,
+
+    course_id UUID NOT NULL,
+
+    batch_id UUID NOT NULL,
+
+    issue_date DATE
+    DEFAULT CURRENT_DATE,
+
+    certificate_url TEXT,
+
+    verification_code VARCHAR(100)
+    UNIQUE,
+
+    status VARCHAR(20)
+    DEFAULT 'GENERATED'
+    CHECK (
+        status IN (
+            'GENERATED',
+            'ISSUED',
+            'REVOKED'
+        )
+    ),
+
+    created_at TIMESTAMP
+    DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_certificate_student
+    FOREIGN KEY (student_id)
+    REFERENCES users(user_id)
+    ON DELETE CASCADE,
+
+    CONSTRAINT fk_certificate_course
+    FOREIGN KEY (course_id)
+    REFERENCES courses(course_id)
+    ON DELETE CASCADE,
+
+    CONSTRAINT fk_certificate_batch
+    FOREIGN KEY (batch_id)
+    REFERENCES batches(batch_id)
+    ON DELETE CASCADE
+);
+
+-- ============================================================
+-- INDEXES
+-- ============================================================
+
+CREATE INDEX idx_users_role
+ON users(role);
+
+CREATE INDEX idx_users_email
+ON users(email);
+
+CREATE INDEX idx_enrollments_student
+ON enrollments(student_id);
+
+CREATE INDEX idx_enrollments_batch
+ON enrollments(batch_id);
+
+CREATE INDEX idx_invoices_student
+ON invoices(student_id);
+
+CREATE INDEX idx_payments_invoice
+ON payments(invoice_id);
+
+CREATE INDEX idx_certificates_student
+ON certificates(student_id);
+
+CREATE INDEX idx_certificates_verification
+ON certificates(verification_code);
+
+CREATE INDEX idx_internships_student
+ON internships(student_id);
+
+-- ============================================================
+-- DEFAULT ADMIN USER
+-- Password must be replaced with bcrypt hash
+-- ============================================================
+
+INSERT INTO users (
+    username,
+    email,
+    password_hash,
+    role,
+    first_name,
+    last_name
+)
+VALUES (
+    'admin',
+    'admin@arinfotek.co.in',
+    '$2b$10$REPLACE_WITH_BCRYPT_HASH',
+    'ADMIN',
+    'System',
+    'Administrator'
+);
+
+-- ============================================================
+-- SAMPLE COURSES
+-- ============================================================
+
+INSERT INTO courses (
+    course_code,
+    course_name,
+    duration_weeks,
+    fee,
+    status
+)
+VALUES
+(
+    'AWS001',
+    'AWS Cloud Architect',
+    8,
+    15000,
+    'ACTIVE'
+),
+(
+    'DEV001',
+    'DevOps Engineering',
+    10,
+    18000,
+    'ACTIVE'
+),
+(
+    'AI001',
+    'Artificial Intelligence',
+    12,
+    25000,
+    'ACTIVE'
+),
+(
+    'INT001',
+    'Software Internship Program',
+    6,
+    5000,
+    'ACTIVE'
+);
+
+-- ============================================================
+-- COMPLETED
+-- ============================================================
+
+SELECT 'ARINFOTEK Database Created Successfully' AS status;
+
+```
