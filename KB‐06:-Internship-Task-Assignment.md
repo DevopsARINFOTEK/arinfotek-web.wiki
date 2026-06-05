@@ -121,7 +121,7 @@ INTERN
 
 ---
 
-![AR INFOTEK DB ER Diagram](ER-Diagram-ARINFOTEK.png)
+![AR INFOTEK DB ER Diagram](https://github.com/DevopsARINFOTEK/arinfotek-web/blob/main/ER-Diagram-ARINFOTEK.png)
 
 ## users
 
