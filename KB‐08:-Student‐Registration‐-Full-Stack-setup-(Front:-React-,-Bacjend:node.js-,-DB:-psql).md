@@ -360,9 +360,165 @@ Open a new terminal window. Navigate to the main `ar-infotek-project` folder. Ru
 npm create vite@latest frontend -- --template react
 cd frontend
 npm install
-npm install -D tailwindcss postcss autoprefixer
+npm install -D tailwindcss@3 postcss autoprefixer
 npx tailwindcss init -p
 ```
+# React Project Setup Commands Explained
+
+## 1. Create a New React Project
+
+```bash
+npm create vite@latest frontend -- --template react
+```
+
+### What this command does
+
+Creates a new React project using the latest version of Vite.
+
+### Breakdown
+
+#### `npm`
+Node Package Manager (NPM).
+
+Used to install packages and run JavaScript tools.
+
+#### `create`
+Runs a project creation package.
+
+#### `vite@latest`
+Uses the latest available version of Vite.
+
+**Vite** is a frontend build tool that:
+
+- Creates project structures
+- Starts development servers
+- Processes React code
+- Supports hot reloading during development
+- Builds optimized production files
+
+#### `frontend`
+Specifies the name of the project directory to be created.
+
+#### `--`
+Separates npm arguments from Vite arguments.
+
+#### `--template react`
+Instructs Vite to generate a React project template.
+
+---
+
+## 2. Change to the Project Directory
+
+```bash
+cd frontend
+```
+
+### What this command does
+
+Changes the current terminal location to the newly created project folder.
+
+### Breakdown
+
+#### `cd`
+Stands for "Change Directory".
+
+#### `frontend`
+The directory to move into.
+
+---
+
+## 3. Install Project Dependencies
+
+```bash
+npm install
+```
+
+### What this command does
+
+Reads the `package.json` file and installs all required project dependencies.
+
+### Breakdown
+
+#### `npm`
+Node Package Manager.
+
+#### `install`
+Downloads and installs all packages defined in the project's dependency lists.
+
+### Files Created
+
+#### `node_modules`
+Contains all installed packages.
+
+#### `package-lock.json`
+Records the exact versions of installed packages.
+
+---
+
+## 4. Install Tailwind CSS and Related Development Tools
+
+```bash
+npm install -D tailwindcss postcss autoprefixer
+```
+
+### What this command does
+
+Installs Tailwind CSS and its supporting tools as development dependencies.
+
+### Breakdown
+
+#### `npm install`
+Installs packages.
+
+#### `-D`
+Short form of `--save-dev`.
+
+Adds packages to the `devDependencies` section of `package.json`.
+
+#### `tailwindcss`
+CSS utility framework used for styling user interfaces.
+
+#### `postcss`
+Tool that processes and transforms CSS during the build process.
+
+#### `autoprefixer`
+Automatically adds browser-specific CSS prefixes for compatibility.
+
+---
+
+## 5. Generate Tailwind Configuration Files
+
+```bash
+npx tailwindcss init -p
+```
+
+### What this command does
+
+Creates the configuration files required by Tailwind CSS and PostCSS.
+
+### Breakdown
+
+#### `npx`
+Runs a package executable without requiring a global installation.
+
+#### `tailwindcss`
+Executes the Tailwind CSS command-line interface.
+
+#### `init`
+Creates the Tailwind configuration file.
+
+#### `-p`
+Creates the PostCSS configuration file in addition to the Tailwind configuration file.
+
+### Files Created
+
+#### `tailwind.config.js`
+Contains Tailwind CSS configuration settings.
+
+#### `postcss.config.js`
+Contains PostCSS configuration settings.
+
+---
 
 ### Frontend Files
 
@@ -392,7 +548,89 @@ export default {
   plugins: [],
 }
 ```
+# tailwind.config.js
 
+```javascript
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: '#1e5aa8',
+        accent: '#ff891c',
+        darkbg: '#0b1324',
+      },
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+      }
+    },
+  },
+  plugins: [],
+}
+```
+
+## Explanation
+
+### `/** @type {import('tailwindcss').Config} */`
+Provides type support and auto-completion in editors like VS Code.
+
+### `export default {}`
+Exports the Tailwind configuration object.
+
+### `content`
+```javascript
+content: [
+  "./index.html",
+  "./src/**/*.{js,ts,jsx,tsx}",
+]
+```
+
+Specifies the files Tailwind should scan for CSS class names.
+
+### `theme`
+```javascript
+theme: {}
+```
+
+Contains theme customization settings.
+
+### `extend`
+```javascript
+extend: {}
+```
+
+Adds custom values while keeping Tailwind's default theme.
+
+### `colors`
+```javascript
+colors: {
+  primary: '#1e5aa8',
+  accent: '#ff891c',
+  darkbg: '#0b1324',
+}
+```
+
+Defines custom color names that can be used throughout the project.
+
+### `fontFamily`
+```javascript
+fontFamily: {
+  sans: ['Inter', 'sans-serif'],
+}
+```
+
+Sets **Inter** as the default sans-serif font.
+
+### `plugins`
+```javascript
+plugins: []
+```
+
+Used to add Tailwind plugins. Currently, no plugins are configured.
 #### `frontend/src/index.css`
 Replace all existing code in this file with these directives.
 ```css
