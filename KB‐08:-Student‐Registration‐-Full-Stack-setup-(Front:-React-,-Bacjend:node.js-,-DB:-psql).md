@@ -153,7 +153,7 @@ This creates a new pool instance. It uses the DATABASE_URL variable from your .e
 This exports a function named query. By doing this, you can import this file into your other backend files and execute SQL commands directly without needing to write the connection setup code again.
 
 #### `backend/routes/registration.js`
-This file defines the API route that receives the frontend form data, validates it, and inserts it into the database.
+* This file defines the API route that receives the frontend form data, validates it, and inserts it into the database.
 ```javascript
 const express = require('express');
 const router = express.Router();
@@ -193,6 +193,7 @@ router.post('/apply', async (req, res) => {
     res.status(201).json({ message: 'Registration submitted successfully', data: result.rows[0] });
 
   } catch (error) {
+    console.error("DATABASE ERROR:", error); // <-- Add this line
     if (error.code === '23505') {
       return res.status(400).json({ error: 'A student with this email address is already registered.' });
     }
