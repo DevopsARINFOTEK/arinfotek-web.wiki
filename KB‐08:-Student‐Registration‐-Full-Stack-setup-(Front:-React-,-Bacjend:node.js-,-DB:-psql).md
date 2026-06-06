@@ -93,7 +93,8 @@ Command Explanation:
 Create the following four files inside your `backend` folder.
 
 #### `backend/.env`
-Replace the placeholder credentials with your actual PostgreSQL username, password, and database name.
+* Create the Environment File : Create a new file named .env in the backend folder.
+* Replace the placeholder credentials with your actual PostgreSQL username, password, and database name.
 ```env
 PORT=5000
 DATABASE_URL=postgres://your_username:your_password@localhost:5432/your_database_name
@@ -286,6 +287,69 @@ app.listen(PORT, () => {
 `const PORT = process.env.PORT || 5000;`: Defines the port number. It checks your .env file first. If it finds nothing there, it defaults to port 5000.
 
 `app.listen(PORT, () => { ... });`: Starts the server and binds it to the specified port to listen for incoming network traffic. The console log prints a message to your terminal to confirm the server is active..
+
+**Check of Backend Without Frontend**
+
+* Install Thunder Client to send API request along with data
+* Method 1: Using Thunder Client (VS Code Extension)
+  - Open VS Code and go to the Extensions tab (or press Ctrl+Shift+X).
+  - Search for and install Thunder Client.
+  - Click the new Thunder Client lightning bolt icon on your left sidebar and click New Request.
+  - Set the HTTP method dropdown to POST.
+  - Set the URL to: http://localhost:5000/api/registration/apply
+  - Click the Body tab, select JSON, and paste this exact test data:
+  - JSON 
+```
+{
+  "fullName": "Test Student",
+  "dob": "2002-05-15",
+  "gender": "Male",
+  "contactNumber": "9876543210",
+  "alternateNumber": "8765432109",
+  "homeAddress": "123 Tech Park, Chennai",
+  "collegeName": "Anna University",
+  "degree": "BE/BTech",
+  "branch": "Computer Science",
+  "year": "3",
+  "semester": "5",
+  "studentRegId": "AU2026CS101",
+  "emailAddress": "teststudent1@example.com"
+}
+```
+   - Click Send.
+
+**Method 2: Using cURL (Command Line)**
+*If you prefer the terminal, you can send the request directly using cURL. Open a new terminal window (keep your server running in the first one) and paste this entire command:
+
+For Windows (Command Prompt):
+
+```
+curl -X POST http://localhost:5000/api/registration/apply ^
+-H "Content-Type: application/json" ^
+-d "{\"fullName\":\"Test Student\",\"dob\":\"2002-05-15\",\"gender\":\"Male\",\"contactNumber\":\"9876543210\",\"alternateNumber\":\"8765432109\",\"homeAddress\":\"123 Tech Park, Chennai\",\"collegeName\":\"Anna University\",\"degree\":\"BE/BTech\",\"branch\":\"Computer Science\",\"year\":\"3\",\"semester\":\"5\",\"studentRegId\":\"AU2026CS101\",\"emailAddress\":\"teststudent1@example.com\"}"
+```
+
+**Verifying the Results**
+* When you click send using any of these methods, check the response block.
+
+* Success: If your database and server are configured correctly, you will receive a 201 Created status code. The response body will look like this:
+
+* JSON response
+```
+{
+  "message": "Registration submitted successfully",
+  "data": {
+    "id": 1,
+    "full_name": "Test Student",
+    "email_address": "teststudent1@example.com",
+    "status": "Pending",
+    "created_at": "2026-06-06T18:00:00.000Z"
+  }
+}
+```
+* Duplicate Error: Try sending the exact same request a second time. You should receive a 400 Bad Request with the message: "A student with this email address is already registered."
+
+* Validation Error: Try changing the fullName to "Test123" and sending it. You should receive a 400 Bad Request with the message: "Full name must contain only letters and spaces."
 
 ## 4. Frontend Setup
 
