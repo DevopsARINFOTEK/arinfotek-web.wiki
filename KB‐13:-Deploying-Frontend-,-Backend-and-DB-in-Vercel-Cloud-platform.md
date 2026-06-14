@@ -1,17 +1,3 @@
-# Deploying React + Vite + TailwindCSS + Express.js + PostgreSQL to Vercel + Neon
-
-This guide covers:
-
-- React + Vite + TailwindCSS Frontend
-- Node.js + Express Backend
-- PostgreSQL Database
-- Neon Serverless PostgreSQL
-- Vercel Hosting
-- GitHub Source Control using VS Code GUI
-- Database Backup Synchronization
-
----
-
 # Project Structure
 
 Recommended structure:
