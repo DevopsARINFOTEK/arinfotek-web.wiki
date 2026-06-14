@@ -1,16 +1,20 @@
 # Deploying React + Vite + TailwindCSS + Express.js + PostgreSQL to Vercel + Neon
 
-This guide explains how to deploy an application with:
+This guide covers:
 
-- Frontend: React + Vite + TailwindCSS
-- Backend: Node.js + Express
-- Database: PostgreSQL
-- Hosting: Vercel
-- Database Hosting: Neon PostgreSQL
+- React + Vite + TailwindCSS Frontend
+- Node.js + Express Backend
+- PostgreSQL Database
+- Neon Serverless PostgreSQL
+- Vercel Hosting
+- GitHub Source Control using VS Code GUI
+- Database Backup Synchronization
 
 ---
 
-# Current Project Structure
+# Project Structure
+
+Recommended structure:
 
 ```text
 project-root/
@@ -18,29 +22,35 @@ project-root/
 ├── backend/
 │   ├── server.js
 │   ├── package.json
-│   └── package-lock.json
+│   └── ...
 │
 ├── frontend/
 │   ├── src/
 │   ├── public/
 │   ├── package.json
-│   ├── vite.config.js
 │   └── ...
+│
+├── database/
+│   ├── arinfotekdb.sql
+│   └── README.md
 │
 └── vercel.json
 ```
 
+The database folder stores the latest PostgreSQL backup.
+
+This allows:
+
+- Database version tracking
+- Easy migration
+- Backup history
+- Team collaboration
+
 ---
 
-# Step 1: Review Current Application
-
-Before starting deployment ensure:
+# Step 1: Verify Local Application
 
 ## Frontend
-
-The frontend is working locally.
-
-Start frontend:
 
 ```bash
 cd frontend
@@ -54,11 +64,9 @@ Verify:
 http://localhost:5173
 ```
 
-opens successfully.
+opens correctly.
 
 ## Backend
-
-Start backend:
 
 ```bash
 cd backend
@@ -76,13 +84,15 @@ works correctly.
 
 ## Database
 
-Verify local PostgreSQL database is working.
+Verify PostgreSQL is running.
 
 Example:
 
 ```sql
 SELECT * FROM login;
+
 SELECT * FROM users;
+
 SELECT * FROM courses;
 ```
 
@@ -92,70 +102,63 @@ SELECT * FROM courses;
 
 Search entire frontend source code.
 
-Find:
+Replace:
 
 ```javascript
-http://localhost:5000
+http://localhost:5000/login
 ```
 
-Replace all API calls.
-
-## Before
+with
 
 ```javascript
-axios.post("http://localhost:5000/login", data);
-
-axios.post("http://localhost:5000/register", data);
-
-axios.get("http://localhost:5000/courses");
-
-fetch("http://localhost:5000/users");
+/api/login
 ```
 
-## After
+Replace:
 
 ```javascript
-axios.post("/api/login", data);
-
-axios.post("/api/register", data);
-
-axios.get("/api/courses");
-
-fetch("/api/users");
+http://localhost:5000/register
 ```
 
-## Why?
+with
 
-Vercel will expose backend APIs through:
+```javascript
+/api/register
+```
 
-```text
-/api/*
+Replace:
+
+```javascript
+http://localhost:5000/courses
+```
+
+with
+
+```javascript
+/api/courses
 ```
 
 Example:
 
-```text
-/api/login
-/api/register
-/api/courses
-/api/users
+Before
+
+```javascript
+axios.post("http://localhost:5000/login", data);
 ```
 
-No localhost URLs should remain.
+After
+
+```javascript
+axios.post("/api/login", data);
+```
 
 ---
 
 # Step 3: Update Backend Routes
 
-Vercel configuration will automatically add:
+Remove `/api` from Express routes.
 
-```json
-"routePrefix": "/api"
-```
-
-Therefore Express routes should NOT contain `/api`.
-
-## Before
+Before
 
 ```javascript
 app.post("/api/login", loginHandler);
@@ -163,11 +166,9 @@ app.post("/api/login", loginHandler);
 app.post("/api/register", registerHandler);
 
 app.get("/api/courses", coursesHandler);
-
-app.get("/api/users", usersHandler);
 ```
 
-## After
+After
 
 ```javascript
 app.post("/login", loginHandler);
@@ -175,31 +176,23 @@ app.post("/login", loginHandler);
 app.post("/register", registerHandler);
 
 app.get("/courses", coursesHandler);
-
-app.get("/users", usersHandler);
 ```
 
-## Result
-
-Vercel automatically maps:
-
-```javascript
-app.post("/login")
-```
-
-to:
+Vercel automatically exposes:
 
 ```text
-https://your-app.vercel.app/api/login
+/api/login
+
+/api/register
+
+/api/courses
 ```
 
 ---
 
 # Step 4: Update PostgreSQL Connection
 
-Remove old connection settings.
-
-## Before
+Replace:
 
 ```javascript
 const pool = new Pool({
@@ -211,7 +204,7 @@ const pool = new Pool({
 });
 ```
 
-## After
+with
 
 ```javascript
 const { Pool } = require("pg");
@@ -224,62 +217,39 @@ const pool = new Pool({
 });
 ```
 
-## Why?
-
-Neon provides a single connection string called:
-
-```text
-DATABASE_URL
-```
-
-This contains:
-
-- Host
-- Username
-- Password
-- Database
-- SSL configuration
-
 ---
 
 # Step 5: Update SQL Queries
 
-Use explicit schema names.
+Use schema-qualified tables.
 
-## Before
+Before
 
 ```sql
 SELECT * FROM login;
-
-SELECT * FROM users;
-
-SELECT * FROM courses;
 ```
 
-## After
+After
 
 ```sql
 SELECT * FROM public.login;
-
-SELECT * FROM public.users;
-
-SELECT * FROM public.courses;
 ```
 
-## Example
+Examples
 
-```javascript
-const result = await pool.query(
-    "SELECT * FROM public.login WHERE email = $1",
-    [email]
-);
+```sql
+SELECT * FROM public.users;
+```
+
+```sql
+SELECT * FROM public.courses;
 ```
 
 ---
 
 # Step 6: Keep app.listen()
 
-Do not remove app.listen().
+Keep existing code.
 
 Example:
 
@@ -291,13 +261,11 @@ app.listen(PORT, () => {
 });
 ```
 
-No modifications required.
-
 ---
 
 # Step 7: Create vercel.json
 
-Create file:
+Create:
 
 ```text
 project-root/vercel.json
@@ -326,86 +294,169 @@ Content:
 
 ---
 
-# Step 8: Verify package.json Files
+# Step 8: Create Database Backup Folder
 
-## frontend/package.json
+Create:
 
-Verify build scripts exist.
-
-```json
-{
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build"
-  }
-}
-```
-
-## backend/package.json
-
-Verify:
-
-```json
-{
-  "scripts": {
-    "start": "node server.js"
-  }
-}
-```
-
-Required dependencies:
-
-```json
-{
-  "dependencies": {
-    "express": "^5.x",
-    "cors": "^2.x",
-    "dotenv": "^17.x",
-    "pg": "^8.x"
-  }
-}
-```
-
----
-
-# Step 9: Export Local PostgreSQL Database
-
-Open terminal.
-
-Export entire database.
-
-```bash
-pg_dump -U postgres -d arinfotekdb > arinfotekdb.sql
+```text
+project-root/database/
 ```
 
 Example:
 
-```bash
-pg_dump -U postgres -d arinfotekdb > arinfotekdb.sql
-```
-
-Generated file:
-
 ```text
-arinfotekdb.sql
+database/
+│
+├── arinfotekdb.sql
+└── README.md
 ```
 
-Contains:
-
-- Tables
-- Data
-- Constraints
-- Indexes
-- Primary Keys
-- Foreign Keys
+Store the latest exported PostgreSQL backup here.
 
 ---
 
-# Step 10: Create Neon Project
+# Step 9: Export PostgreSQL Database
 
-Create Neon account.
+Open terminal.
 
-Create new project.
+```bash
+pg_dump -U postgres -d arinfotekdb > database/arinfotekdb.sql
+```
+
+This creates:
+
+```text
+database/arinfotekdb.sql
+```
+
+The SQL file should be committed to GitHub.
+
+Whenever schema changes:
+
+1. Export database again.
+2. Replace old SQL file.
+3. Commit changes.
+4. Push to GitHub.
+
+This keeps database structure synchronized.
+
+---
+
+# Step 10: Create GitHub Repository Using VS Code
+
+Open project in VS Code.
+
+Open:
+
+```text
+Source Control
+```
+
+icon on left sidebar.
+
+If repository is not initialized:
+
+Click:
+
+```text
+Initialize Repository
+```
+
+---
+
+# Step 11: Authenticate GitHub in VS Code
+
+Open:
+
+```text
+Accounts
+```
+
+(bottom left corner)
+
+Select:
+
+```text
+Sign in with GitHub
+```
+
+Authorize browser login.
+
+Return to VS Code.
+
+Verify GitHub account is connected.
+
+---
+
+# Step 12: Commit Project Using VS Code
+
+Open:
+
+```text
+Source Control
+```
+
+Review changed files.
+
+Click:
+
+```text
++
+```
+
+to stage files.
+
+Enter commit message:
+
+```text
+Initial Deployment Setup
+```
+
+Click:
+
+```text
+Commit
+```
+
+---
+
+# Step 13: Publish Repository to GitHub
+
+In Source Control panel:
+
+Click:
+
+```text
+Publish Branch
+```
+
+Select:
+
+```text
+Public Repository
+```
+
+or
+
+```text
+Private Repository
+```
+
+VS Code automatically:
+
+- Creates repository
+- Connects GitHub
+- Pushes source code
+
+No terminal commands required.
+
+---
+
+# Step 14: Create Neon Project
+
+Create account.
+
+Create project.
 
 Example:
 
@@ -420,19 +471,11 @@ Region:
 Mumbai
 ```
 
-Click:
-
-```text
-Create Project
-```
-
 ---
 
-# Step 11: Import Database into Neon
+# Step 15: Import Database into Neon
 
-Open Neon dashboard.
-
-Navigate:
+Open:
 
 ```text
 Project
@@ -442,43 +485,31 @@ Project
 Upload:
 
 ```text
-arinfotekdb.sql
+database/arinfotekdb.sql
 ```
 
 Neon imports:
 
 - Tables
 - Data
-- Constraints
 - Indexes
+- Constraints
 
 ---
 
-# Step 12: Verify Imported Database
-
-Open SQL Editor.
+# Step 16: Verify Database
 
 Run:
 
 ```sql
 SELECT table_name
 FROM information_schema.tables
-WHERE table_schema = 'public';
+WHERE table_schema='public';
 ```
 
 Verify tables.
 
-Example:
-
-```text
-login
-users
-courses
-students
-enquiries
-```
-
-Check data.
+Check data:
 
 ```sql
 SELECT * FROM public.login;
@@ -490,37 +521,7 @@ SELECT * FROM public.courses;
 
 ---
 
-# Step 13: Push Changes to GitHub
-
-Check status.
-
-```bash
-git status
-```
-
-Add files.
-
-```bash
-git add .
-```
-
-Commit.
-
-```bash
-git commit -m "Ready for Vercel deployment"
-```
-
-Push.
-
-```bash
-git push origin main
-```
-
-Verify latest code appears in GitHub.
-
----
-
-# Step 14: Create Vercel Project
+# Step 17: Create Vercel Project
 
 Login to Vercel.
 
@@ -530,37 +531,21 @@ Click:
 Add New Project
 ```
 
-Select repository.
-
-Example:
+Import:
 
 ```text
 arinfotek-vercel-deploy-dev-trail
 ```
 
-Click:
-
-```text
-Import
-```
-
-Vercel detects:
-
-```text
-frontend
-backend
-vercel.json
-```
+repository.
 
 Do not deploy yet.
 
 ---
 
-# Step 15: Connect Neon to Vercel
+# Step 18: Connect Neon to Vercel
 
-Open Neon dashboard.
-
-Navigate:
+In Neon:
 
 ```text
 Project
@@ -568,9 +553,11 @@ Project
 → Vercel
 ```
 
-Connect your Vercel account.
+Connect Vercel account.
 
-Select project:
+Select project.
+
+Example:
 
 ```text
 arinfotek-vercel-deploy-dev-trail
@@ -578,24 +565,23 @@ arinfotek-vercel-deploy-dev-trail
 
 Approve integration.
 
-Neon automatically creates:
+Neon automatically injects:
 
 ```text
 DATABASE_URL
 ```
 
-inside the connected Vercel project.
+into Vercel.
 
 ---
 
-# Step 16: Verify DATABASE_URL
+# Step 19: Verify DATABASE_URL
 
-Open Vercel.
-
-Navigate:
+Open:
 
 ```text
-Project
+Vercel
+→ Project
 → Settings
 → Environment Variables
 ```
@@ -608,18 +594,11 @@ DATABASE_URL
 
 exists.
 
-No manual creation required.
+No manual entry required.
 
 ---
 
-# Step 17: Deploy Application
-
-Return to:
-
-```text
-Project
-→ Deployments
-```
+# Step 20: Deploy Application
 
 Click:
 
@@ -627,21 +606,21 @@ Click:
 Deploy
 ```
 
-Vercel performs:
+Vercel:
 
-1. Install frontend dependencies
-2. Install backend dependencies
-3. Build React application
-4. Configure frontend service
-5. Configure backend service
-6. Connect Neon database
-7. Create deployment
+1. Installs frontend packages
+2. Installs backend packages
+3. Builds React application
+4. Creates frontend service
+5. Creates backend service
+6. Connects Neon database
+7. Publishes application
 
 ---
 
-# Step 18: Test Backend
+# Step 21: Verify Deployment
 
-Add test route.
+Create test endpoint.
 
 ```javascript
 app.get("/test", (req, res) => {
@@ -650,8 +629,6 @@ app.get("/test", (req, res) => {
     });
 });
 ```
-
-Deploy again.
 
 Open:
 
@@ -669,7 +646,7 @@ Expected:
 
 ---
 
-# Step 19: Test Frontend
+# Step 22: Verify Frontend
 
 Open:
 
@@ -679,31 +656,15 @@ https://your-app.vercel.app
 
 Verify:
 
-- Pages load
-- Login works
-- Registration works
-- Database operations work
-- API calls succeed
-
-Open browser developer tools.
-
-Check:
-
-```text
-Network Tab
-```
-
-Verify requests are sent to:
-
-```text
-/api/login
-/api/register
-/api/courses
-```
+- Login
+- Registration
+- Course listing
+- Database operations
+- API calls
 
 ---
 
-# Step 20: Monitor Logs
+# Step 23: Monitor Logs
 
 Open:
 
@@ -716,40 +677,67 @@ Vercel Dashboard
 
 Check:
 
-- console.log()
-- console.error()
-- Database errors
 - API errors
-- Runtime errors
+- Database errors
+- Console output
 
 ---
 
-# Final Verification Checklist
+# Database Backup Synchronization Process
+
+Whenever database schema changes:
+
+1. Update local PostgreSQL database.
+2. Export latest backup.
+
+```bash
+pg_dump -U postgres -d arinfotekdb > database/arinfotekdb.sql
+```
+
+3. Open VS Code Source Control.
+4. Stage updated SQL file.
+5. Commit changes.
+6. Sync Changes.
+7. Push to GitHub.
+
+This ensures:
+
+- Source code
+- Database schema
+- Sample data
+
+remain synchronized.
+
+---
+
+# Final Checklist
 
 ## Frontend
 
-- [ ] Removed all localhost URLs
+- [ ] Localhost URLs removed
 - [ ] Using /api routes
-- [ ] Production build succeeds
 
 ## Backend
 
-- [ ] Removed /api from Express routes
+- [ ] /api removed from Express routes
 - [ ] Using DATABASE_URL
-- [ ] SQL uses public.table_name
+- [ ] Using public.table_name
 - [ ] app.listen() retained
 
-## PostgreSQL
+## Database
 
-- [ ] Database exported
-- [ ] Database imported into Neon
+- [ ] Exported local database
+- [ ] Backup stored in database folder
+- [ ] Imported into Neon
 - [ ] Tables verified
 - [ ] Data verified
 
 ## GitHub
 
-- [ ] Latest code pushed
-- [ ] Repository up to date
+- [ ] VS Code authenticated with GitHub
+- [ ] Repository published
+- [ ] Database backup committed
+- [ ] Source code pushed
 
 ## Neon
 
@@ -769,24 +757,16 @@ Check:
 
 Frontend
 
-```text
 https://your-app.vercel.app
-```
 
-Backend Examples
+Backend
 
-```text
 https://your-app.vercel.app/api/login
 
 https://your-app.vercel.app/api/register
 
 https://your-app.vercel.app/api/courses
 
-https://your-app.vercel.app/api/users
-```
-
 Database
 
-```text
 Neon PostgreSQL
-```
